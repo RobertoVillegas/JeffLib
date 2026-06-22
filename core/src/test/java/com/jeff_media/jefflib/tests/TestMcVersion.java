@@ -67,4 +67,12 @@ public class TestMcVersion extends UnitTest {
         Assertions.assertEquals("1.17", new McVersion(1, 17).toString());
         Assertions.assertEquals("1.17", new McVersion(1, 17, 0).getName());
     }
+
+    @Test
+    public void testFromString() {
+        Assertions.assertEquals(new McVersion(1, 21, 11), McVersion.fromString("1.21.11-R0.1-SNAPSHOT"));
+        Assertions.assertEquals(new McVersion(26, 1, 2), McVersion.fromString("26.1.2.build.70-stable"));
+        Assertions.assertEquals(new McVersion(26, 2), McVersion.fromString("26.2.build.25-alpha"));
+        Assertions.assertEquals(new McVersion(26, 2), McVersion.fromString("26.2-25-13f9986"));
+    }
 }
