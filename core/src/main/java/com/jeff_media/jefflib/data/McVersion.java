@@ -17,7 +17,6 @@
 
 package com.jeff_media.jefflib.data;
 
-import com.jeff_media.jefflib.WordUtils;
 import java.util.Objects;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -32,12 +31,7 @@ public class McVersion implements Comparable<McVersion> {
     private static final McVersion v1_17 = new McVersion(1, 17);
 
     static {
-        final int currentMajor = Integer.parseInt(Bukkit.getBukkitVersion().split("\\.")[0]);
-        final int currentMinor = Integer.parseInt(Bukkit.getBukkitVersion().split("\\.")[1].split("-")[0]);
-        boolean hasPatch = WordUtils.countChar(Bukkit.getBukkitVersion(), '.') == 3;
-        final int currentPatch = hasPatch ? Integer.parseInt(Bukkit.getBukkitVersion().split("\\.")[2].split("-")[0]) : 0;
-
-        CURRENT_VERSION = new McVersion(currentMajor, currentMinor, currentPatch);
+        CURRENT_VERSION = fromString(Bukkit.getBukkitVersion());
     }
 
     private final int major;
@@ -52,6 +46,43 @@ public class McVersion implements Comparable<McVersion> {
         this.major = major;
         this.minor = minor;
         this.patch = patch;
+    }
+
+    @NotNull
+    public static McVersion fromString(@NotNull final String bukkitVersion) {
+        String version = bukkitVersion.split("-", 2)[0];
+
+        final int paperBuildMetadataIndex = version.indexOf(".build.");
+        if (paperBuildMetadataIndex != -1) {
+            version = version.substring(0, paperBuildMetadataIndex);
+        }
+
+        final String[] versionParts = version.split("\\.");
+        final int major = parseVersionPart(versionParts, 0);
+        final int minor = parseVersionPart(versionParts, 1);
+        final int patch = parseVersionPart(versionParts, 2);
+
+        return new McVersion(major, minor, patch);
+    }
+
+    private static int parseVersionPart(@NotNull final String[] versionParts, final int index) {
+        if (versionParts.length <= index) {
+            return 0;
+        }
+
+        final StringBuilder digits = new StringBuilder();
+        for (final char character : versionParts[index].toCharArray()) {
+            if (!Character.isDigit(character)) {
+                break;
+            }
+            digits.append(character);
+        }
+
+        if (digits.length() == 0) {
+            return 0;
+        }
+
+        return Integer.parseInt(digits.toString());
     }
 
     /**
